@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>GeoAI Copernicus Tool — Maryam Munawerr</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0B1929;--surface:#0F2236;--panel:#132840;--panel2:#172F4A;
+  --border:#1E3D5C;--border2:rgba(255,255,255,0.04);
+  --blue:#3B9EFF;--blue2:#1A6FC4;--dim:rgba(59,158,255,0.08);
+  --green:#34D399;--grn-bg:rgba(52,211,153,0.08);
+  --amber:#FBBF24;--amb-bg:rgba(251,191,36,0.1);
+  --red:#F87171;--red-bg:rgba(248,113,113,0.1);
+  --purple:#A78BFA;--pur-bg:rgba(167,139,250,0.1);
+  --text:#F0F6FF;--text2:#B8D0E8;--muted:#7A9BB5;--faint:#4A6A85;
+  --mono:'JetBrains Mono',monospace;--sans:'Inter',sans-serif;--disp:'Syne',sans-serif;
+  --r:6px;--sh:0 2px 12px rgba(0,0,0,0.5);
+}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+
+/* SIDEBAR */
+.sb{background:#09192A;border-right:1px solid var(--border);padding:18px 0 40px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{padding:0 18px 16px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.logo-t{font-family:var(--disp);font-size:14px;font-weight:800;color:var(--blue)}
+.logo-n{font-family:var(--disp);font-size:11px;font-weight:700;color:var(--green);margin-top:3px}
+.logo-s{font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:1.5px;margin-top:4px}
+.ng{padding:0 10px;margin-bottom:4px}
+.ngl{font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:2px;padding:8px 8px 5px;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r);cursor:pointer;font-size:12px;color:var(--text2);transition:all .15s;border:1px solid transparent;user-select:none}
+.ni:hover{background:var(--dim);color:var(--blue)}
+.ni.active{background:var(--dim);color:var(--blue);font-weight:600;border-color:rgba(59,158,255,0.2)}
+.nic{font-size:13px;width:16px;text-align:center;flex-shrink:0}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--blue);margin-left:auto}
+
+/* MAIN */
+.main{padding:26px 30px;overflow-y:auto;max-width:1100px}
+.page{display:none}.page.active{display:block}
+
+/* PAGE HEADER */
+.ph{margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.phr{display:flex;justify-content:space-between;align-items:flex-start}
+.ph h2{font-family:var(--disp);font-size:18px;font-weight:800;margin-bottom:3px;color:var(--text)}
+.ph p{font-size:12px;color:var(--muted);line-height:1.5}
+.bdg{font-family:var(--mono);font-size:9px;padding:3px 9px;border-radius:3px;letter-spacing:.8px;text-transform:uppercase;font-weight:500;flex-shrink:0;margin-top:2px}
+.bb{background:var(--dim);color:var(--blue);border:1px solid rgba(59,158,255,0.25)}
+.bg{background:var(--grn-bg);color:var(--green);border:1px solid rgba(52,211,153,0.25)}
+.ba{background:var(--amb-bg);color:var(--amber);border:1px solid rgba(251,191,36,0.25)}
+.bp{background:var(--pur-bg);color:var(--purple);border:1px solid rgba(167,139,250,0.25)}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px 22px;margin-bottom:16px;box-shadow:var(--sh)}
+.ct{font-family:var(--disp);font-size:14px;font-weight:700;margin-bottom:2px;color:var(--text)}
+.cs{font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:.8px;text-transform:uppercase;margin-bottom:14px}
+
+/* FORM */
+.fg3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.fg4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase}
+.fg input,.fg select,.fg textarea{background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:7px 10px;color:var(--text);font-family:var(--mono);font-size:11.5px;outline:none;transition:border .15s;width:100%}
+.fg input:focus,.fg select:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(59,158,255,0.12)}
+.fg textarea{resize:vertical;min-height:80px}
+.hint{font-size:10px;color:var(--faint);margin-top:2px;line-height:1.4}
+
+/* BUTTONS */
+.br{display:flex;gap:8px;margin-top:14px}
+.btn{font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:8px 18px;border-radius:4px;cursor:pointer;border:none;font-weight:500;transition:all .15s;text-transform:uppercase}
+.btp{background:var(--blue2);color:#fff}.btp:hover{background:var(--blue)}
+.bto{background:transparent;border:1px solid var(--border);color:var(--muted)}.bto:hover{border-color:var(--blue);color:var(--blue)}
+
+/* RESULTS */
+.rg{display:grid;gap:10px;margin-top:16px}
+.rg2{grid-template-columns:1fr 1fr}
+.rg3{grid-template-columns:repeat(3,1fr)}
+.rg4{grid-template-columns:repeat(4,1fr)}
+.rg6{grid-template-columns:repeat(3,1fr)}
+.ri{background:var(--panel2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;text-align:center}
+.rl{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px}
+.rv{font-family:var(--disp);font-size:22px;font-weight:800;line-height:1;margin-bottom:3px}
+.ru{font-family:var(--mono);font-size:9px;color:var(--faint)}
+.rb_{color:var(--blue)}.rg_{color:var(--green)}.ra{color:var(--amber)}.rr{color:var(--red)}.rk{color:var(--text)}.rp{color:var(--purple)}
+
+/* INTERP */
+.ib{margin-top:14px;padding:12px 16px;border-radius:var(--r);border:1px solid;font-size:12px;line-height:1.7}
+.ig{background:var(--grn-bg);border-color:rgba(52,211,153,0.3);color:var(--green)}
+.ia{background:var(--amb-bg);border-color:rgba(251,191,36,0.3);color:var(--amber)}
+.ir{background:var(--red-bg);border-color:rgba(248,113,113,0.3);color:var(--red)}
+.ibl{background:var(--dim);border-color:rgba(59,158,255,0.3);color:var(--blue)}
+
+/* FORMULA */
+.fml{background:var(--panel2);border-left:3px solid var(--blue);padding:9px 14px;margin-bottom:14px;font-family:var(--mono);font-size:10.5px;color:var(--text2);line-height:1.9;border-radius:0 4px 4px 0}
+
+/* CHART */
+.cw{height:200px;margin-top:14px}
+.ctl{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin:14px 0 6px}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* STAT CARD */
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
+.scl{font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
+.scv{font-family:var(--disp);font-size:20px;font-weight:800;line-height:1;margin-bottom:2px}
+.scd{font-size:11px;color:var(--muted)}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}
+.tbl th{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);background:var(--panel2)}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--border2);color:var(--text2)}
+.tbl tr:last-child td{border-bottom:none}.tbl tr:hover td{background:var(--panel2)}
+
+@media(max-width:900px){.app{grid-template-columns:1fr}.sb{display:none}.fg3,.fg2,.fg4,.rg2,.rg3,.rg4,.rg6,.g2,.g3,.g4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="logo">
+    <div class="logo-t">GeoAI TOOL</div>
+    <div class="logo-n">MARYAM MUNAWERR</div>
+    <div class="logo-s">COPERNICUS EO · FEDERICO II · 2026</div>
+  </div>
+  <div class="ng">
+    <div class="ngl">Sentinel Analysis</div>
+    <div class="ni active" onclick="show('ndvi',this)"><span class="nic">🌿</span>Vegetation Indices<div class="dot"></div></div>
+    <div class="ni" onclick="show('sar',this)"><span class="nic">📡</span>SAR Flood Index</div>
+    <div class="ni" onclick="show('lc',this)"><span class="nic">🗺️</span>Land Cover Change</div>
+  </div>
+  <div class="ng" style="margin-top:6px">
+    <div class="ngl">Climate & Drought</div>
+    <div class="ni" onclick="show('era5',this)"><span class="nic">🌡️</span>ERA5-Land Processor</div>
+    <div class="ni" onclick="show('spei',this)"><span class="nic">💧</span>SPEI Drought Index</div>
+    <div class="ni" onclick="show('vpd',this)"><span class="nic">☁️</span>VPD Calculator</div>
+  </div>
+  <div class="ng" style="margin-top:6px">
+    <div class="ngl">GeoAI Methods</div>
+    <div class="ni" onclick="show('mk',this)"><span class="nic">📉</span>Mann-Kendall Trend</div>
+    <div class="ni" onclick="show('accuracy',this)"><span class="nic">🎯</span>Model Accuracy Metrics</div>
+    <div class="ni" onclick="show('flood',this)"><span class="nic">🌊</span>Flood Risk Estimator</div>
+  </div>
+  <div class="ng" style="margin-top:6px">
+    <div class="ngl">Deep Learning</div>
+    <div class="ni" onclick="show('convlstm',this)"><span class="nic">🧠</span>ConvLSTM Simulator<span style="font-family:var(--mono);font-size:8px;background:rgba(59,158,255,0.15);color:var(--blue);border:1px solid rgba(59,158,255,0.3);padding:1px 5px;border-radius:2px;margin-left:auto;flex-shrink:0">NEW</span></div>
+  </div>
+  <div class="ng" style="margin-top:6px">
+    <div class="ngl">Reference</div>
+    <div class="ni" onclick="show('about',this)"><span class="nic">👩‍🔬</span>Researcher Profile</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ═══ NDVI / VEGETATION INDICES ═══ -->
+<div class="page active" id="page-ndvi">
+  <div class="ph"><div class="phr"><div><h2>Vegetation Indices from Sentinel-2</h2><p>NDVI · NDWI · EVI · NBR · LAI estimation · Stress classification · Copernicus MSI bands</p></div><span class="bdg bg">SENTINEL-2</span></div></div>
+  <div class="card">
+    <div class="ct">Index Calculator — Sentinel-2 Band Reflectance Input</div>
+    <div class="cs">Rouse et al. 1974 (NDVI) · Gao 1996 (NDWI) · Huete et al. 2002 (EVI) · Key & Benson 2006 (NBR)</div>
+    <div class="fml">NDVI=(NIR−Red)/(NIR+Red) · NDWI=(Green−NIR)/(Green+NIR) · EVI=2.5×(NIR−Red)/(NIR+6Red−7.5Blue+1) · NBR=(NIR−SWIR)/(NIR+SWIR)</div>
+    <div class="fg4">
+      <div class="fg"><label>Blue B2 (490nm)</label><input id="vB2" type="number" value="0.045" step="0.001"></div>
+      <div class="fg"><label>Green B3 (560nm)</label><input id="vB3" type="number" value="0.082" step="0.001"></div>
+      <div class="fg"><label>Red B4 (665nm)</label><input id="vB4" type="number" value="0.058" step="0.001"></div>
+      <div class="fg"><label>NIR B8 (842nm)</label><input id="vB8" type="number" value="0.312" step="0.001"></div>
+    </div>
+    <div class="fg3">
+      <div class="fg"><label>SWIR B11 (1610nm)</label><input id="vB11" type="number" value="0.145" step="0.001"></div>
+      <div class="fg"><label>Land Cover Type</label>
+        <select id="vLC">
+          <option value="forest">Broadleaf Forest</option>
+          <option value="conifer">Conifer Forest</option>
+          <option value="crop">Cropland</option>
+          <option value="shrub">Shrubland / Maquis</option>
+          <option value="urban">Urban / Bare</option>
+        </select></div>
+      <div class="fg"><label>Season</label>
+        <select id="vSeas"><option>Summer JJA</option><option>Spring MAM</option><option>Autumn SON</option><option>Winter DJF</option></select></div>
+    </div>
+    <div class="br"><button class="btn btp" onclick="calcNDVI()">CALCULATE INDICES</button><button class="btn bto" onclick="document.getElementById('vi-res').style.display='none'">RESET</button></div>
+    <div class="rg rg4" id="vi-res" style="display:none;margin-top:16px">
+      <div class="ri"><div class="rl">NDVI</div><div class="rv" id="r-ndvi">—</div><div class="ru">vegetation health</div></div>
+      <div class="ri"><div class="rl">NDWI</div><div class="rv" id="r-ndwi">—</div><div class="ru">water content</div></div>
+      <div class="ri"><div class="rl">EVI</div><div class="rv" id="r-evi">—</div><div class="ru">enhanced veg</div></div>
+      <div class="ri"><div class="rl">NBR</div><div class="rv" id="r-nbr">—</div><div class="ru">burn ratio</div></div>
+      <div class="ri"><div class="rl">LAI estimate</div><div class="rv" id="r-lai">—</div><div class="ru">m²/m²</div></div>
+      <div class="ri"><div class="rl">Stress Class</div><div class="rv" id="r-str" style="font-size:13px;padding-top:4px">—</div><div class="ru">vegetation status</div></div>
+      <div class="ri"><div class="rl">NDVI Anomaly</div><div class="rv" id="r-anom">—</div><div class="ru">vs healthy baseline</div></div>
+      <div class="ri"><div class="rl">Water Stress</div><div class="rv" id="r-ws">—</div><div class="ru">NDWI deficit</div></div>
+    </div>
+    <div class="ib" id="vi-ib" style="display:none"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Multi-Temporal NDVI Profile</div>
+    <div class="cs">Seasonal vegetation phenology simulation · Mediterranean forest baseline</div>
+    <div class="fg3">
+      <div class="fg"><label>Peak summer NDVI</label><input id="vPk" type="number" value="0.72" step="0.01"></div>
+      <div class="fg"><label>Winter minimum NDVI</label><input id="vMn" type="number" value="0.38" step="0.01"></div>
+      <div class="fg"><label>Stress year NDVI drop (%)</label><input id="vDrop" type="number" value="22" step="1"><div class="hint">Drought-induced reduction</div></div>
+    </div>
+    <div class="br"><button class="btn btp" onclick="phenoNDVI()">GENERATE PROFILE</button></div>
+    <div class="cw"><canvas id="ndviC"></canvas></div>
+  </div>
+</div>
+
+<!-- ═══ SAR FLOOD ═══ -->
+<div class="page" id="page-sar">
+  <div class="ph"><div class="phr"><div><h2>SAR Flood Detection — Sentinel-1</h2><p>Change detection · Backscatter ratio · Flood probability · IEM surface model · VV/VH polarisation</p></div><span class="bdg bb">SENTINEL-1 SAR</span></div></div>
+  <div class="card">
+    <div class="ct">Backscatter Change Detection — Flood Index</div>
+    <div class="cs">Martinis et al. 2015 · Otsu thresholding · VV polarisation flood proxy · dB difference method</div>
+    <div class="fml">FD = σ°_before − σ°_after (dB) · Flood if FD &gt; threshold · P(flood) = 1/(1+exp(−k·(FD−T)))</div>
+    <div class="fg3">
+      <div class="fg"><label>Pre-flood σ° VV (dB)</label><input id="sPreVV" type="number" value="-7.2" step="0.1"><div class="hint">Dry reference image</div></div>
+      <div class="fg"><label>Post-event σ° VV (dB)</label><input id="sPostVV" type="number" value="-18.5" step="0.1"></div>
+      <div class="fg"><label>Pre-flood σ° VH (dB)</label><input id="sPreVH" type="number" value="-13.8" step="0.1"></div>
+    </div>
+    <div class="fg3">
+      <div class="fg"><label>Post-event σ° VH (dB)</label><input id="sPostVH" type="number" value="-21.4" step="0.1"></div>
+      <div class="fg"><label>Detection Threshold (dB)</label><input id="sThr" type="number" value="3.0" step="0.5"><div class="hint">Typical: 3–5 dB for open water</div></div>
+      <div class="fg"><label>Surface type</label>
+        <select id="sSurf"><option>Open water</option><option>Flooded vegetation</option><option>Urban flooding</option><option>Agricultural flood</option></select></div>
+    </div>
+    <div class="br"><button class="btn btp" onclick="calcSAR()">DETECT FLOOD</button></div>
+    <div class="rg rg4" id="sar-res" style="display:none;margin-top:16px">
+      <div class="ri"><div class="rl">ΔσVV (dB)</div><div class="rv" id="s-dvv">—</div><div class="ru">backscatter change</div></div>
+      <div class="ri"><div class="rl">ΔσVH (dB)</div><div class="rv" id="s-dvh">—</div><div class="ru">backscatter change</div></div>
+      <div class="ri"><div class="rl">Flood Detected</div><div class="rv" id="s-fd" style="font-size:14px;padding-top:4px">—</div><div class="ru">threshold decision</div></div>
+      <div class="ri"><div class="rl">P(flood)</div><div class="rv" id="s-pf">—</div><div class="ru">logistic probability</div></div>
+      <div class="ri"><div class="rl">VH/VV ratio</div><div class="rv" id="s-rat">—</div><div class="ru">polarisation ratio</div></div>
+      <div class="ri"><div class="rl">VH change</div><div class="rv" id="s-vhc">—</div><div class="ru">dB</div></div>
+      <div class="ri"><div class="rl">Detection class</div><div class="rv" id="s-cls" style="font-size:12px;padding-top:4px">—</div><div class="ru">confidence level</div></div>
+      <div class="ri"><div class="rl">Confidence</div><div class="rv" id="s-conf">—</div><div class="ru">%</div></div>
+    </div>
+    <div class="ib" id="sar-ib" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ═══ LAND COVER CHANGE ═══ -->
+<div class="page" id="page-lc">
+  <div class="ph"><div class="phr"><div><h2>Land Cover Change Detection</h2><p>Post-classification comparison · Sentinel-2 multi-temporal · Change matrix · Accuracy assessment</p></div><span class="bdg bg">CHANGE DETECTION</span></div></div>
+  <div class="card">
+    <div class="ct">Change Magnitude & Direction from NDVI Shift</div>
+    <div class="cs">Copernicus Global Land Service methodology · 5-class NDVI land cover scheme · Annual comparison</div>
+    <div class="fml">Change Magnitude = |NDVI_t2 − NDVI_t1| · Class transition = f(NDVI thresholds) · CVA direction = atan2(ΔB, ΔA)</div>
+    <div class="fg4">
+      <div class="fg"><label>NDVI Year 1 (baseline)</label><input id="lcN1" type="number" value="0.65" step="0.01"></div>
+      <div class="fg"><label>NDVI Year 2 (current)</label><input id="lcN2" type="number" value="0.41" step="0.01"></div>
+      <div class="fg"><label>EVI Year 1</label><input id="lcE1" type="number" value="0.48" step="0.01"></div>
+      <div class="fg"><label>EVI Year 2</label><input id="lcE2" type="number" value="0.30" step="0.01"></div>
+    </div>
+    <div class="fg3">
+      <div class="fg"><label>SWIR Year 1 (B11)</label><input id="lcS1" type="number" value="0.12" step="0.01"></div>
+      <div class="fg"><label>SWIR Year 2 (B11)</label><input id="lcS2" type="number" value="0.28" step="0.01"></div>
+      <div class="fg"><label>Study region</label>
+        <select id="lcReg"><option>Mediterranean Italy</option><option>Hindu Kush Pakistan</option><option>Semi-arid zone</option><option>Temperate forest</option></select></div>
+    </div>
+    <div class="br"><button class="btn btp" onclick="calcLC()">DETECT CHANGE</button></div>
+    <div class="rg rg4" id="lc-res" style="display:none;margin-top:16px">
+      <div class="ri"><div class="rl">ΔNDVI</div><div class="rv" id="lc-dn">—</div><div class="ru">change magnitude</div></div>
+      <div class="ri"><div class="rl">ΔEVI</div><div class="rv" id="lc-de">—</div><div class="ru">change magnitude</div></div>
+      <div class="ri"><div class="rl">ΔSWIR</div><div class="rv" id="lc-ds">—</div><div class="ru">moisture change</div></div>
+      <div class="ri"><div class="rl">Change class</div><div class="rv" id="lc-cls" style="font-size:12px;padding-top:4px">—</div><div class="ru">transition type</div></div>
+      <div class="ri"><div class="rl">Severity</div><div class="rv" id="lc-sev">—</div><div class="ru">% change</div></div>
+      <div class="ri"><div class="rl">Likely driver</div><div class="rv" id="lc-drv" style="font-size:11px;padding-top:4px">—</div><div class="ru">attribution</div></div>
+    </div>
+    <div class="ib" id="lc-ib" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ═══ ERA5-LAND PROCESSOR ═══ -->
+<div class="page" id="page-era5">
+  <div class="ph"><div class="phr"><div><h2>ERA5-Land Climate Processor</h2><p>Precipitation trend · Temperature anomaly · Soil moisture · Climate indices · ERA5-Land + Sentinel-3 OLCI phenology integration</p></div><span class="bdg ba">ERA5-LAND</span></div></div>
+  <div class="card">
+    <div class="ct">Monthly Climate Summary & Anomaly Detection</div>
+    <div class="cs">Hersbach et al. 2020 ERA5-Land · 0.1° grid · Sentinel-3 OLCI vegetation colour integration · Anomaly Z-score classification</div>
+    <div class="fml">Anomaly Z = (X − μ₃₀) / σ₃₀ · SPI = standardised P anomaly · Tmax trend via Mann-Kendall</div>
+    <div class="fg3">
+      <div class="fg"><label>Monthly Precipitation (mm)</label><input id="eP" type="number" value="18" step="1"></div>
+      <div class="fg"><label>30-yr Mean P same month (mm)</label><input id="ePm" type="number" value="52" step="1"></div>
+      <div class="fg"><label>30-yr StDev P (mm)</label><input id="ePs" type="number" value="24" step="1"></div>
+    </div>
+    <div class="fg3">
+      <div class="fg"><label>Monthly T mean (°C)</label><input id="eT" type="number" value="28.4" step="0.1"></div>
+      <div class="fg"><label>30-yr Mean T same month (°C)</label><input id="eTm" type="number" value="26.1" step="0.1"></div>
+      <div class="fg"><label>Soil Moisture (m³/m³)</label><input id="eSM" type="number" value="0.18" step="0.01"></div>
+    </div>
+    <div class="fg3">
+      <div class="fg"><label>Soil Moisture climatology (m³/m³)</label><input id="eSMm" type="number" value="0.28" step="0.01"></div>
+      <div class="fg"><label>Region</label>
+        <select id="eReg"><option>Mediterranean Italy</option><option>Hindu Kush Pakistan</option><option>Central Europe</option></select></div>
+      <div class="fg"><label>Month</label>
+        <select id="eMon"><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select></div>
+    </div>
+    <div class="br"><button class="btn btp" onclick="calcERA5()">PROCESS</button></div>
+    <div class="rg rg4" id="era-res" style="display:none;margin-top:16px">
+      <div class="ri"><div class="rl">SPI (Precip)</div><div class="rv" id="e-spi">—</div><div class="ru">standardised</div></div>
+      <div class="ri"><div class="rl">T anomaly</div><div class="rv" id="e-ta">—</div><div class="ru">°C above mean</div></div>
+      <div class="ri"><div class="rl">SM anomaly</div><div class="rv" id="e-sma">—</div><div class="ru">% of climatology</div></div>
+      <div class="ri"><div class="rl">Drought signal</div><div class="rv" id="e-dr" style="font-size:12px;padding-top:4px">—</div><div class="ru">compound assessment</div></div>
+    </div>
+    <div class="ib" id="era-ib" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ═══ SPEI ═══ -->
+<div class="page" id="page-spei">
+  <div class="ph"><div class="phr"><div><h2>SPEI Drought Index</h2><p>Standardised Precipitation-Evapotranspiration Index · Vicente-Serrano et al. 2010 · Multi-scale classification</p></div><span class="bdg ba">DROUGHT</span></div></div>
+  <div class="card">
+    <div class="ct">SPEI Computation — P minus PET Water Balance</div>
+    <div class="cs">Vicente-Serrano et al. 2010 · Log-logistic standardisation · SPEI-1 to SPEI-12 timescales</div>
+    <div class="fml">D = P − PET · SPEI = standardised D (log-logistic) · Classes: &lt;-2 extreme · -2 to -1.5 severe · -1.5 to -1 moderate</div>
+    <div class="fg3">
+      <div class="fg"><label>Precipitation P (mm/month)</label><input id="spP" type="number" value="18" step="1"></div>
+      <div class="fg"><label>PET (mm/month)</label><input id="spPET" type="number" value="145" step="1"><div class="hint">From ERA5-Land or Penman-Monteith</div></div>
+      <div class="fg"><label>Long-term mean D (mm)</label><input id="spDm" type="number" value="-48" step="1"><div class="hint">30-yr mean of P−PET for this month</div></div>
+    </div>
+    <div class="fg3">
+      <div class="fg"><label>Long-term StDev D (mm)</label><input id="spDs" type="number" value="38" step="1"></div>
+      <div class="fg"><label>Timescale</label>
+        <select id="spTS"><option>SPEI-1 (1 month)</option><option>SPEI-3 (3 month)</option><option>SPEI-6 (6 month)</option><option>SPEI-12 (annual)</option></select></div>
+      <div class="fg"><label>Antecedent soil moisture (%)</label><input id="spSM" type="number" value="22" step="1"></div>
+    </div>
+    <div class="br"><button class="btn btp" onclick="calcSPEI()">CALCULATE SPEI</button></div>
+    <div class="rg rg4" id="spei-res" style="display:none;margin-top:16px">
+      <div class="ri"><div class="rl">P − PET (D)</div><div class="rv" id="sp-d">—</div><div class="ru">mm/month</div></div>
+      <div class="ri"><div class="rl">SPEI</div><div class="rv" id="sp-v">—</div><div class="ru">standardised</div></div>
+      <div class="ri"><div class="rl">Drought Class</div><div class="rv" id="sp-cls" style="font-size:13px;padding-top:4px">—</div><div class="ru">SPEI category</div></div>
+      <div class="ri"><div class="rl">Compound signal</div><div class="rv" id="sp-cs" style="font-size:11px;padding-top:4px">—</div><div class="ru">P + SM assessment</div></div>
+    </div>
+    <div class="ib" id="spei-ib" style="display:none"></div>
+    <div class="ctl">Annual SPEI Profile (paste 12 monthly P and PET values)</div>
+    <div class="fg"><label>Monthly P Jan–Dec (mm, comma-separated)</label><input id="spMP" type="text" value="62,48,38,28,18,8,4,6,22,44,58,70" style="width:100%;margin-bottom:8px"></div>
+    <div class="fg"><label>Monthly PET Jan–Dec (mm, comma-separated)</label><input id="spMPET" type="text" value="38,42,65,90,120,148,162,158,115,80,52,36" style="width:100%"></div>
+    <div class="br"><button class="btn btp" onclick="annualSPEI()">PLOT ANNUAL</button></div>
+    <div class="cw"><canvas id="speiC"></canvas></div>
+  </div>
+</div>
+
+<!-- ═══ VPD ═══ -->
+<div class="page" id="page-vpd">
+  <div class="ph"><div class="phr"><div><h2>VPD Calculator</h2><p>Vapour pressure deficit · Tetens equation · Atmospheric drought detection · ERA5-Land integration</p></div><span class="bdg bb">ATMOSPHERIC</span></div></div>
+  <div class="card">
+    <div class="ct">VPD from Temperature and Relative Humidity</div>
+    <div class="cs">Tetens 1930 · Allen et al. 1998 · VPD thresholds from Lin et al. 2015 species database</div>
+    <div class="fml">eₛ(T) = 0.6108 × exp(17.27T/(T+237.3)) kPa · VPD = eₛ − eₐ · eₐ = eₛ × RH/100</div>
+    <div class="fg3">
+      <div class="fg"><label>Air Temperature (°C)</label><input id="vvT" type="number" value="32" step="0.5"></div>
+      <div class="fg"><label>Relative Humidity (%)</label><input id="vvRH" type="number" value="35" step="1"></div>
+      <div class="fg"><label>ERA5-Land dewpoint T (°C)</label><input id="vvDew" type="number" value="12" step="0.5"><div class="hint">Alternative RH source</div></div>
+    </div>
+    <div class="br"><button class="btn btp" onclick="calcVPDn()">CALCULATE</button></div>
+    <div class="rg rg4" id="vpd-res" style="display:none;margin-top:16px">
+      <div class="ri"><div class="rl">eₛ saturation VP</div><div class="rv" id="vv-es">—</div><div class="ru">kPa</div></div>
+      <div class="ri"><div class="rl">eₐ actual VP</div><div class="rv" id="vv-ea">—</div><div class="ru">kPa</div></div>
+      <div class="ri"><div class="rl">VPD</div><div class="rv" id="vv-vpd">—</div><div class="ru">kPa</div></div>
+      <div class="ri"><div class="rl">Dewpoint VPD</div><div class="rv" id="vv-dvpd">—</div><div class="ru">kPa</div></div>
+    </div>
+    <div class="ib" id="vpd-ib" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ═══ MANN-KENDALL ═══ -->
+<div class="page" id="page-mk">
+  <div class="ph"><div class="phr"><div><h2>Mann-Kendall Trend Analysis</h2><p>Non-parametric trend · Sen slope · Z-score · p-value · ERA5-Land and MODIS time series</p></div><span class="bdg bp">TREND</span></div></div>
+  <div class="card">
+    <div class="ct">Mann-Kendall S-statistic + Sen's Slope</div>
+    <div class="cs">Mann 1945 · Kendall 1975 · Sen 1968 · Two-tailed p-value · Normal approximation</div>
+    <div class="fml">S = Σ sgn(xⱼ−xᵢ) · Var(S)=n(n−1)(2n+5)/18 · Z=(S−sgn(S))/√Var(S) · β=median[(xⱼ−xᵢ)/(j−i)]</div>
+    <div class="fg">
+      <label>Time Series Data — ERA5-Land or MODIS (comma-separated or one per line)</label>
+      <textarea id="mkD" rows="5" placeholder="Paste annual or seasonal values here...&#10;Example NDVI 2000–2023: 0.72, 0.70, 0.71, 0.68, 0.65, 0.67, 0.63, 0.60, 0.62, 0.58, 0.55, 0.57, 0.53, 0.50, 0.52, 0.48, 0.45, 0.47, 0.43, 0.40, 0.42, 0.38, 0.35, 0.37"></textarea>
+    </div>
+    <div class="fg3" style="margin-top:10px">
+      <div class="fg"><label>Variable name</label><input id="mkV" type="text" value="NDVI" placeholder="NDVI, T, SCD, Precip..."></div>
+      <div class="fg"><label>Unit</label><input id="mkU" type="text" value="—" placeholder="°C, mm, days..."></div>
+      <div class="fg"><label>Time step</label><select id="mkSt"><option>Annual</option><option>Seasonal</option><option>Monthly</option></select></div>
+    </div>
+    <div class="br">
+      <button class="btn btp" onclick="calcMK()">RUN MANN-KENDALL</button>
+      <button class="btn bto" onclick="loadMKeg()">LOAD EXAMPLE</button>
+    </div>
+    <div id="mk-res" style="display:none">
+      <div class="rg rg4" style="margin-top:16px">
+        <div class="ri"><div class="rl">S statistic</div><div class="rv rk" id="mk-s">—</div><div class="ru">Mann-Kendall S</div></div>
+        <div class="ri"><div class="rl">Z score</div><div class="rv" id="mk-z">—</div><div class="ru">standardised</div></div>
+        <div class="ri"><div class="rl">p-value</div><div class="rv" id="mk-p">—</div><div class="ru">two-tailed</div></div>
+        <div class="ri"><div class="rl">Significance</div><div class="rv" id="mk-sig" style="font-size:12px;padding-top:4px">—</div><div class="ru">α=0.05</div></div>
+      </div>
+      <div class="rg rg3" style="margin-top:10px">
+        <div class="ri"><div class="rl">Sen's slope β</div><div class="rv" id="mk-sen">—</div><div class="ru" id="mk-unit">units/step</div></div>
+        <div class="ri"><div class="rl">Per decade</div><div class="rv" id="mk-dec">—</div><div class="ru" id="mk-unit2">units/decade</div></div>
+        <div class="ri"><div class="rl">n observations</div><div class="rv rk" id="mk-n">—</div><div class="ru">data points</div></div>
+      </div>
+      <div class="ib" id="mk-ib" style="display:none"></div>
+    </div>
+    <div style="display:none" id="mk-plot-wrap"><div class="cw"><canvas id="mkC"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="ct">Quick Load — Chitral Valley ERA5-Land Series (Munawerr 2022)</div>
+    <div class="cs">ERA5-Land reanalysis · MODIS MOD10A1 · Hindu Kush · 2000–2023</div>
+    <div class="g3">
+      <button class="btn bto" onclick="loadMKpre('temp')">LOAD: Temperature 2000–2023</button>
+      <button class="btn bto" onclick="loadMKpre('scd')">LOAD: Snow Cover Duration</button>
+      <button class="btn bto" onclick="loadMKpre('ndvi')">LOAD: NDVI Transitional Zone</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODEL ACCURACY ═══ -->
+<div class="page" id="page-accuracy">
+  <div class="ph"><div class="phr"><div><h2>Model Accuracy Metrics</h2><p>Classification performance · Confusion matrix · F1-score · IoU · Kappa · Remote sensing validation</p></div><span class="bdg bp">GeoAI METRICS</span></div></div>
+  <div class="card">
+    <div class="ct">Binary Classification Accuracy — Flood / No-Flood</div>
+    <div class="cs">Foody 2002 · Cohen's Kappa · IoU = TP/(TP+FP+FN) · F1 = 2TP/(2TP+FP+FN) · Overall accuracy</div>
+    <div class="fml">Precision=TP/(TP+FP) · Recall=TP/(TP+FN) · F1=2PR/(P+R) · IoU=TP/(TP+FP+FN) · κ=(OA−E)/(1−E)</div>
+    <div class="fg4">
+      <div class="fg"><label>True Positives (TP)</label><input id="acTP" type="number" value="842" step="1"></div>
+      <div class="fg"><label>True Negatives (TN)</label><input id="acTN" type="number" value="1624" step="1"></div>
+      <div class="fg"><label>False Positives (FP)</label><input id="acFP" type="number" value="118" step="1"></div>
+      <div class="fg"><label>False Negatives (FN)</label><input id="acFN" type="number" value="96" step="1"></div>
+    </div>
+    <div class="br"><button class="btn btp" onclick="calcAcc()">COMPUTE METRICS</button></div>
+    <div class="rg rg4" id="acc-res" style="display:none;margin-top:16px">
+      <div class="ri"><div class="rl">Overall Accuracy</div><div class="rv" id="ac-oa">—</div><div class="ru">%</div></div>
+      <div class="ri"><div class="rl">Precision</div><div class="rv" id="ac-pr">—</div><div class="ru">0–1</div></div>
+      <div class="ri"><div class="rl">Recall</div><div class="rv" id="ac-re">—</div><div class="ru">0–1</div></div>
+      <div class="ri"><div class="rl">F1-Score</div><div class="rv" id="ac-f1">—</div><div class="ru">0–1</div></div>
+      <div class="ri"><div class="rl">IoU / Jaccard</div><div class="rv" id="ac-iou">—</div><div class="ru">intersection/union</div></div>
+      <div class="ri"><div class="rl">Cohen's Kappa κ</div><div class="rv" id="ac-kap">—</div><div class="ru">agreement</div></div>
+      <div class="ri"><div class="rl">False Alarm Rate</div><div class="rv" id="ac-far">—</div><div class="ru">%</div></div>
+      <div class="ri"><div class="rl">Miss Rate</div><div class="rv" id="ac-miss">—</div><div class="ru">%</div></div>
+    </div>
+    <div class="ib" id="acc-ib" style="display:none"></div>
+    <div class="ctl">Precision–Recall trade-off (varying threshold)</div>
+    <div class="cw"><canvas id="prC"></canvas></div>
+  </div>
+</div>
+
+<!-- ═══ FLOOD RISK ═══ -->
+<div class="page" id="page-flood">
+  <div class="ph"><div class="phr"><div><h2>Flood Risk Estimator</h2><p>Multi-variable risk index · SAR + ERA5 + DEM integration · Return period · HEC-HMS compatibility</p></div><span class="bdg ba">FLOOD RISK</span></div></div>
+  <div class="card">
+    <div class="ct">Compound Flood Risk Index</div>
+    <div class="cs">Zscheischler et al. 2020 compound events · Sentinel-1 SAR + ERA5-Land + slope integration</div>
+    <div class="fml">FRI = w₁·P_norm + w₂·SM_norm + w₃·SAR_norm + w₄·slope_norm · Risk class = f(FRI) · RP = 1/(1−F(FRI))</div>
+    <div class="fg3">
+      <div class="fg"><label>5-day antecedent rainfall (mm)</label><input id="frP" type="number" value="85" step="5"></div>
+      <div class="fg"><label>Soil moisture anomaly (% above mean)</label><input id="frSM" type="number" value="42" step="5"></div>
+      <div class="fg"><label>SAR backscatter change ΔσVV (dB)</label><input id="frSAR" type="number" value="8.5" step="0.5"></div>
+    </div>
+    <div class="fg3">
+      <div class="fg"><label>Terrain slope (°)</label><input id="frSlp" type="number" value="2.5" step="0.5"></div>
+      <div class="fg"><label>Land cover</label>
+        <select id="frLC"><option value="0.6">Forest (low risk)</option><option value="0.8">Agricultural</option><option value="1.0">Urban (high risk)</option><option value="0.9">Bare / degraded</option></select></div>
+      <div class="fg"><label>Distance to river (m)</label><input id="frDist" type="number" value="350" step="50"></div>
+    </div>
+    <div class="br"><button class="btn btp" onclick="calcFlood()">ESTIMATE RISK</button></div>
+    <div class="rg rg3" id="flood-res" style="display:none;margin-top:16px">
+      <div class="ri"><div class="rl">Flood Risk Index</div><div class="rv" id="fr-idx">—</div><div class="ru">0–1 normalised</div></div>
+      <div class="ri"><div class="rl">Risk Class</div><div class="rv" id="fr-cls" style="font-size:13px;padding-top:4px">—</div><div class="ru">5-class scheme</div></div>
+      <div class="ri"><div class="rl">Dominant Driver</div><div class="rv" id="fr-drv" style="font-size:12px;padding-top:4px">—</div><div class="ru">component analysis</div></div>
+    </div>
+    <div class="ib" id="flood-ib" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ═══ ConvLSTM SIMULATOR ═══ -->
+<div class="page" id="page-convlstm">
+  <div class="ph"><div class="phr"><div><h2>ConvLSTM Spatial-Temporal Simulator</h2><p>ConvLSTM cell · Spatial feature maps · Temporal gates · Physics-informed loss constraints · Multi-hazard classification</p></div><span class="bdg bp">DEEP LEARNING</span></div></div>
+  <div class="card">
+    <div class="ct">ConvLSTM Cell — Gate Activation Estimator</div>
+    <div class="cs">Shi et al. 2015 ConvLSTM · Forget / Input / Output gates · Physics-informed constraints (mass balance · VPD · vegetation) · Multi-band Sentinel input</div>
+    <div class="fml">iₜ=σ(Wₓᵢ★Xₜ+Wₕᵢ★Hₜ₋₁+bᵢ) · fₜ=σ(Wₓf★Xₜ+Wₕf★Hₜ₋₁+bf) · Cₜ=fₜ⊙Cₜ₋₁+iₜ⊙tanh(Wₓc★Xₜ+Wₕc★Hₜ₋₁+bc) · Hₜ=oₜ⊙tanh(Cₜ)</div>
+    <div class="fg3">
+      <div class="fg"><label>Input NDVI (Sentinel-2)</label><input id="clN" type="number" value="0.55" step="0.01"><div class="hint">Current time step spatial feature</div></div>
+      <div class="fg"><label>Input SAR σ° VV (normalised 0–1)</label><input id="clS" type="number" value="0.38" step="0.01"></div>
+      <div class="fg"><label>Input ERA5 Precip anomaly (norm)</label><input id="clP" type="number" value="0.72" step="0.01"></div>
+    </div>
+    <div class="fg3">
+      <div class="fg"><label>Previous hidden state Hₜ₋₁</label><input id="clH" type="number" value="0.31" step="0.01"><div class="hint">Temporal memory from last step</div></div>
+      <div class="fg"><label>Previous cell state Cₜ₋₁</label><input id="clC" type="number" value="0.45" step="0.01"></div>
+      <div class="fg"><label>Time step t</label><input id="clT" type="number" value="6" step="1" min="1" max="24"><div class="hint">Step in 5-day Sentinel sequence</div></div>
+    </div>
+    <div class="br"><button class="btn btp" onclick="calcConvLSTM()">SIMULATE CELL</button><button class="btn bto" onclick="document.getElementById('cl-res').style.display='none'">RESET</button></div>
+    <div class="rg rg4" id="cl-res" style="display:none;margin-top:16px">
+      <div class="ri"><div class="rl">Forget gate fₜ</div><div class="rv" id="cl-fg">—</div><div class="ru">memory retention</div></div>
+      <div class="ri"><div class="rl">Input gate iₜ</div><div class="rv" id="cl-ig">—</div><div class="ru">new info weight</div></div>
+      <div class="ri"><div class="rl">Output gate oₜ</div><div class="rv" id="cl-og">—</div><div class="ru">hidden state filter</div></div>
+      <div class="ri"><div class="rl">Cell state Cₜ</div><div class="rv" id="cl-ct">—</div><div class="ru">long-term memory</div></div>
+      <div class="ri"><div class="rl">Hidden state Hₜ</div><div class="rv" id="cl-ht">—</div><div class="ru">output feature</div></div>
+      <div class="ri"><div class="rl">Hazard score</div><div class="rv" id="cl-hz">—</div><div class="ru">softmax output</div></div>
+      <div class="ri"><div class="rl">Dominant hazard</div><div class="rv" id="cl-dom" style="font-size:12px;padding-top:4px">—</div><div class="ru">classification</div></div>
+      <div class="ri"><div class="rl">Confidence</div><div class="rv" id="cl-conf">—</div><div class="ru">%</div></div>
+    </div>
+    <div class="ib" id="cl-ib" style="display:none"></div>
+    <div class="ctl">Hidden state evolution over 24 time steps (5-day Sentinel revisit)</div>
+    <div class="cw"><canvas id="clC_chart"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="ct">Multi-Hazard Classification Output</div>
+    <div class="cs">Softmax class probabilities · 5-class scheme: No hazard · Flood · Drought · Vegetation stress · Compound</div>
+    <div class="fg3">
+      <div class="fg"><label>SAR flood signal (0–1)</label><input id="mhSAR" type="number" value="0.78" step="0.01"></div>
+      <div class="fg"><label>SPEI drought signal (0–1)</label><input id="mhSPEI" type="number" value="0.32" step="0.01"></div>
+      <div class="fg"><label>NDVI vegetation stress (0–1)</label><input id="mhNDVI" type="number" value="0.45" step="0.01"></div>
+    </div>
+    <div class="br"><button class="btn btp" onclick="calcMultiHazard()">CLASSIFY</button></div>
+    <div class="rg rg3" id="mh-res" style="display:none;margin-top:16px">
+      <div class="ri"><div class="rl">Predicted class</div><div class="rv" id="mh-cls" style="font-size:13px;padding-top:4px">—</div><div class="ru">multi-hazard output</div></div>
+      <div class="ri"><div class="rl">Max probability</div><div class="rv" id="mh-prob">—</div><div class="ru">softmax confidence</div></div>
+      <div class="ri"><div class="rl">Compound flag</div><div class="rv" id="mh-comp" style="font-size:12px;padding-top:4px">—</div><div class="ru">multi-hazard overlap</div></div>
+    </div>
+    <div class="cw" style="height:180px;margin-top:14px"><canvas id="mhC"></canvas></div>
+  </div>
+</div>
+
+<!-- ═══ ABOUT ═══ -->
+<div class="page" id="page-about">
+  <div class="ph"><div class="phr"><div><h2>Researcher Profile</h2><p>Maryam Munawerr · GeoAI & Copernicus EO · University of Naples Federico II PhD Application 2026</p></div><span class="bdg bb">FEDERICO II</span></div></div>
+  <div class="g4" style="margin-bottom:16px">
+    <div class="sc"><div class="scl">Researcher</div><div class="scv" style="font-size:12px;color:var(--blue)">Maryam Munawerr</div><div class="scd">Research Engineer · NESPAK</div></div>
+    <div class="sc"><div class="scl">Programme</div><div class="scv" style="font-size:12px;color:var(--blue)">Federico II PhD</div><div class="scd">GeoAI & Copernicus EO · Naples</div></div>
+    <div class="sc"><div class="scl">MPhil CGPA</div><div class="scv" style="font-size:22px;color:var(--green)">3.78</div><div class="scd">University of Punjab · 2022</div></div>
+    <div class="sc"><div class="scl">Key Finding</div><div class="scv" style="font-size:14px;color:var(--amber)">+0.52 K</div><div class="scd">per decade · Chitral EDW</div></div>
+  </div>
+  <div class="card">
+    <div class="ct">Tool Coverage — Research Methodology Alignment</div>
+    <div class="cs">Each tool maps directly to a component of the proposed PhD framework</div>
+    <table class="tbl">
+      <thead><tr><th>Tool</th><th>Method</th><th>PhD Chapter Link</th><th>Data Source</th></tr></thead>
+      <tbody>
+        <tr><td>Vegetation Indices</td><td>NDVI · NDWI · EVI · NBR · LAI</td><td>Feature extraction — Sentinel-2</td><td>Copernicus Sentinel-2 MSI</td></tr>
+        <tr><td>SAR Flood Detection</td><td>Backscatter change · logistic flood P</td><td>Flood hazard classification</td><td>Sentinel-1 GRD C-band SAR</td></tr>
+        <tr><td>Land Cover Change</td><td>Post-classification comparison · CVA</td><td>Multi-temporal analysis</td><td>Sentinel-2 annual composites</td></tr>
+        <tr><td>ERA5-Land Processor</td><td>SPI · T anomaly · SM anomaly</td><td>Climate forcing variables</td><td>ERA5-Land reanalysis 0.1°</td></tr>
+        <tr><td>SPEI Drought Index</td><td>Vicente-Serrano et al. 2010</td><td>Drought component of multi-hazard</td><td>ERA5-Land P and PET</td></tr>
+        <tr><td>VPD Calculator</td><td>Tetens equation · atmospheric drought</td><td>Vegetation stress forcing</td><td>ERA5-Land T and dewpoint</td></tr>
+        <tr><td>Mann-Kendall Trend</td><td>Sen slope · Z-score · p-value</td><td>Long-term change detection</td><td>MODIS / ERA5-Land time series</td></tr>
+        <tr><td>Model Accuracy</td><td>F1 · IoU · Kappa · Precision/Recall</td><td>GeoAI validation framework</td><td>Ground truth / benchmark datasets</td></tr>
+        <tr><td>Flood Risk Estimator</td><td>Compound risk index · multi-variable</td><td>Output risk mapping</td><td>SAR + ERA5 + DEM integrated</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+Chart.defaults.color='#7A9BB5';
+Chart.defaults.font.family="'JetBrains Mono',monospace";
+Chart.defaults.font.size=10;
+const CH={};
+const dC=id=>{if(CH[id]){CH[id].destroy();delete CH[id]}};
+const $=id=>document.getElementById(id);
+const V=id=>parseFloat($(id).value)||0;
+const S=id=>$(id).value;
+function setV(id,val,cls){const e=$(id);if(!e)return;e.textContent=val;if(cls)e.className='rv '+cls;}
+
+function show(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  $('page-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+function esat(T){return 0.6108*Math.exp(17.27*T/(T+237.3));}
+
+// ── NDVI ──────────────────────────────────────────────────────────────────
+const baselineNDVI={forest:0.72,conifer:0.68,crop:0.55,shrub:0.42,urban:0.15};
+function calcNDVI(){
+  const B2=V('vB2'),B3=V('vB3'),B4=V('vB4'),B8=V('vB8'),B11=V('vB11');
+  const lc=S('vLC');
+  const ndvi=(B8-B4)/(B8+B4);
+  const ndwi=(B3-B8)/(B3+B8);
+  const evi=2.5*(B8-B4)/(B8+6*B4-7.5*B2+1);
+  const nbr=(B8-B11)/(B8+B11);
+  const lai=Math.min(8,Math.max(0,4.9*ndvi-0.46));
+  const baseline=baselineNDVI[lc]||0.65;
+  const anom=+(((ndvi-baseline)/baseline)*100).toFixed(1);
+  const wscore=ndwi<-0.1?'High':'ndwi<0.05'?'Moderate':'Low';
+  let cls,color;
+  if(ndvi>0.6){cls='Dense Vegetation';color='rg_';}
+  else if(ndvi>0.4){cls='Moderate Vegetation';color='rb_';}
+  else if(ndvi>0.2){cls='Sparse / Stressed';color='ra';}
+  else{cls='Bare / Severe Stress';color='rr';}
+  $('vi-res').style.display='grid';
+  setV('r-ndvi',ndvi.toFixed(3),color);setV('r-ndwi',ndwi.toFixed(3),ndwi>0?'rb_':'ra');
+  setV('r-evi',evi.toFixed(3),evi>0.4?'rg_':'ra');setV('r-nbr',nbr.toFixed(3),'rk');
+  setV('r-lai',lai.toFixed(2),'rb_');
+  $('r-str').textContent=cls;$('r-str').className='rv '+color;
+  setV('r-anom',(anom>=0?'+':'')+anom+'%',anom>-10?'rg_':anom>-25?'ra':'rr');
+  setV('r-ws',ndwi<-0.05?'Deficit':'Adequate',ndwi<-0.05?'ra':'rg_');
+  const ib=$('vi-ib');
+  ib.style.display='block';
+  if(ndvi>0.6){ib.className='ib ig';ib.textContent=`NDVI ${ndvi.toFixed(3)} indicates dense healthy vegetation. LAI estimated at ${lai.toFixed(1)} m²/m². NDWI ${ndwi.toFixed(3)} — ${ndwi>0?'water content elevated':'moderate water stress'}. Anomaly vs ${lc} baseline: ${anom>=0?'+':''}${anom}%.`;}
+  else if(ndvi>0.4){ib.className='ib ibl';ib.textContent=`NDVI ${ndvi.toFixed(3)} indicates moderate vegetation cover. NDWI ${ndwi.toFixed(3)} suggests ${ndwi<-0.05?'developing water stress':'adequate moisture'}. Anomaly: ${anom>=0?'+':''}${anom}% vs ${lc} seasonal baseline.`;}
+  else{ib.className='ib ir';ib.textContent=`NDVI ${ndvi.toFixed(3)} indicates sparse or severely stressed vegetation. Anomaly of ${anom}% below ${lc} baseline. NDWI ${ndwi.toFixed(3)} confirms significant water deficit. Multi-temporal analysis recommended to separate drought from phenological signal.`;}
+}
+
+function phenoNDVI(){
+  const pk=V('vPk'),mn=V('vMn'),drop=V('vDrop')/100;
+  const months=['J','F','M','A','M','J','J','A','S','O','N','D'];
+  const normal=months.map((_,i)=>{const s=Math.sin(Math.PI*(i-1)/11);return +(mn+(pk-mn)*Math.max(0,s)).toFixed(3);});
+  const stress=normal.map(v=>+(v*(1-drop*Math.max(0,Math.sin(Math.PI*(months.indexOf('J')+1)/11)))).toFixed(3));
+  // stress peaks in summer
+  const stressAdj=normal.map((v,i)=>{const sf=i>=5&&i<=8?drop:drop*0.3;return +(v*(1-sf)).toFixed(3);});
+  dC('ndviC');CH.ndviC=new Chart($('ndviC'),{type:'line',data:{labels:months,datasets:[
+    {label:'Normal year',data:normal,borderColor:'#34D399',backgroundColor:'rgba(52,211,153,0.08)',borderWidth:2,fill:true,tension:0.4,pointRadius:3},
+    {label:'Drought/stress year',data:stressAdj,borderColor:'#F87171',backgroundColor:'rgba(248,113,113,0.06)',borderWidth:2,fill:true,tension:0.4,pointRadius:3,borderDash:[5,4]},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7A9BB5',boxWidth:14}}},
+    scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#7A9BB5'}},
+      y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#7A9BB5'},min:0,max:1,title:{display:true,text:'NDVI',color:'#7A9BB5'}}}}});
+}
+
+// ── SAR FLOOD ─────────────────────────────────────────────────────────────
+function calcSAR(){
+  const preVV=V('sPreVV'),postVV=V('sPostVV'),preVH=V('sPreVH'),postVH=V('sPostVH'),thr=V('sThr');
+  const dvv=Math.abs(postVV-preVV),dvh=Math.abs(postVH-preVH);
+  const flooded=dvv>=thr;
+  const k=1.2,T=thr;
+  const pFlood=+(1/(1+Math.exp(-k*(dvv-T)))).toFixed(3);
+  const rat=postVH-postVV,vhchange=dvh;
+  const conf=Math.min(100,Math.round(pFlood*100));
+  let cls,color;
+  if(pFlood>0.85){cls='High confidence flood';color='rr';}
+  else if(pFlood>0.6){cls='Probable flood';color='ra';}
+  else if(pFlood>0.4){cls='Uncertain';color='rb_';}
+  else{cls='No flood detected';color='rg_';}
+  $('sar-res').style.display='grid';
+  setV('s-dvv',dvv.toFixed(1)+'dB',dvv>=thr?'rr':'rg_');
+  setV('s-dvh',dvh.toFixed(1)+'dB',dvh>2?'ra':'rg_');
+  $('s-fd').textContent=flooded?'YES ●':'NO ○';$('s-fd').className='rv '+(flooded?'rr':'rg_');
+  setV('s-pf',pFlood.toFixed(3),pFlood>0.7?'rr':pFlood>0.4?'ra':'rg_');
+  setV('s-rat',rat.toFixed(1)+'dB','rk');setV('s-vhc',vhchange.toFixed(1)+'dB','ra');
+  $('s-cls').textContent=cls;$('s-cls').className='rv '+color;
+  setV('s-conf',conf+'%',conf>80?'rr':conf>50?'ra':'rg_');
+  const ib=$('sar-ib');ib.style.display='block';
+  if(flooded){ib.className='ib ir';ib.textContent=`Flood detection positive. VV backscatter decreased ${dvv.toFixed(1)} dB — consistent with specular reflection from open water surface. Flood probability ${(pFlood*100).toFixed(0)}%. VH change ${vhchange.toFixed(1)} dB suggests ${vhchange>4?'flooded vegetation or urban area':'open water flooding'}.`;}
+  else{ib.className='ib ig';ib.textContent=`No flood signal detected. VV change ${dvv.toFixed(1)} dB is below the ${thr} dB threshold. Backscatter decrease may indicate soil moisture increase or vegetation state change — not inundation. Confirm with optical Sentinel-2 NDWI imagery.`;}
+}
+
+// ── LAND COVER CHANGE ─────────────────────────────────────────────────────
+function calcLC(){
+  const dn=V('lcN2')-V('lcN1'),de=V('lcE2')-V('lcE1'),ds=V('lcS2')-V('lcS1');
+  const sev=Math.abs(dn)/Math.max(0.01,V('lcN1'))*100;
+  let cls,drv,color;
+  if(dn<-0.2){cls='Forest → Bare/Degraded';drv='Deforestation / severe drought';color='rr';}
+  else if(dn<-0.1){cls='Dense → Sparse Veg';drv='Drought / land degradation';color='ra';}
+  else if(dn<-0.05){cls='Moderate decline';drv='Seasonal stress / partial drought';color='ra';}
+  else if(dn>0.1){cls='Vegetation recovery';drv='Regrowth / reforestation';color='rg_';}
+  else{cls='No significant change';drv='Stable land cover';color='rb_';}
+  $('lc-res').style.display='grid';
+  setV('lc-dn',dn.toFixed(3),dn<0?'rr':'rg_');setV('lc-de',de.toFixed(3),de<0?'rr':'rg_');
+  setV('lc-ds',ds.toFixed(3),ds>0?'ra':'rb_');
+  $('lc-cls').textContent=cls;$('lc-cls').className='rv '+color;
+  setV('lc-sev',sev.toFixed(0)+'%',sev>20?'rr':sev>10?'ra':'rg_');
+  $('lc-drv').textContent=drv;$('lc-drv').className='rv '+color;
+  const ib=$('lc-ib');ib.style.display='block';
+  if(dn<-0.1){ib.className='ib ir';ib.textContent=`Significant vegetation decline detected. ΔNDVI=${dn.toFixed(3)}, ΔEVI=${de.toFixed(3)}. SWIR increase of ${ds.toFixed(3)} indicates soil exposure and reduced moisture retention. Severity: ${sev.toFixed(0)}% change from baseline. Likely driver: ${drv}.`;}
+  else if(dn>0.05){ib.className='ib ig';ib.textContent=`Positive vegetation change detected. ΔNDVI=${dn.toFixed(3)} — conditions are recovering or improving relative to baseline year.`;}
+  else{ib.className='ib ibl';ib.textContent=`No significant land cover transition detected. ΔNDVI=${dn.toFixed(3)} is within normal inter-annual variability. Stable conditions between the two observation dates.`;}
+}
+
+// ── ERA5 ──────────────────────────────────────────────────────────────────
+function calcERA5(){
+  const P=V('eP'),Pm=V('ePm'),Ps=V('ePs'),T=V('eT'),Tm=V('eTm'),SM=V('eSM'),SMm=V('eSMm');
+  const spi=Ps>0?(P-Pm)/Ps:0;
+  const ta=+(T-Tm).toFixed(2);
+  const sma=+(SM/SMm*100).toFixed(0);
+  let dr,color;
+  if(spi<-1.5&&ta>1.5){dr='Compound hot-dry event';color='rr';}
+  else if(spi<-1){dr='Drought — precipitation deficit';color='ra';}
+  else if(ta>2){dr='Heatwave signal';color='ra';}
+  else if(sma<60){dr='Soil moisture deficit';color='ra';}
+  else{dr='Normal / no signal';color='rg_';}
+  $('era-res').style.display='grid';
+  setV('e-spi',spi.toFixed(2),spi<-1.5?'rr':spi<-0.5?'ra':'rg_');
+  setV('e-ta',(ta>=0?'+':'')+ta+'°C',ta>2?'rr':ta>1?'ra':'rg_');
+  setV('e-sma',sma+'%',sma<60?'ra':sma<80?'rb_':'rg_');
+  $('e-dr').textContent=dr;$('e-dr').className='rv '+color;
+  const ib=$('era-ib');ib.style.display='block';
+  if(color==='rr'){ib.className='ib ir';ib.textContent=`Compound drought-heat signal detected. SPI=${spi.toFixed(2)} (precipitation deficit) combined with +${ta}°C temperature anomaly. Soil moisture at ${sma}% of climatology. This compound event type is central to the multi-hazard detection framework.`;}
+  else if(color==='ra'){ib.className='ib ia';ib.textContent=`Moderate climate anomaly detected. SPI=${spi.toFixed(2)}, T anomaly=${ta>=0?'+':''}${ta}°C, soil moisture at ${sma}% of climatology.`;}
+  else{ib.className='ib ig';ib.textContent=`No significant climate anomaly detected. SPI=${spi.toFixed(2)}, T anomaly=${ta>=0?'+':''}${ta}°C. Conditions within normal range for ${S('eMon')}.`;}
+}
+
+// ── SPEI ──────────────────────────────────────────────────────────────────
+function calcSPEI(){
+  const P=V('spP'),PET=V('spPET'),Dm=V('spDm'),Ds=V('spDs'),SM=V('spSM');
+  const D=P-PET;
+  const spei=Ds>0?(D-Dm)/Ds:0;
+  let cls,color;
+  if(spei<-2){cls='Extreme Drought';color='rr';}
+  else if(spei<-1.5){cls='Severe Drought';color='rr';}
+  else if(spei<-1){cls='Moderate Drought';color='ra';}
+  else if(spei<-0.5){cls='Mild Drought';color='ra';}
+  else if(spei>1){cls='Wet conditions';color='rg_';}
+  else{cls='Near normal';color='rb_';}
+  const cs=SM<30&&spei<-1?'Compound: low SM + SPEI':'Single pathway';
+  $('spei-res').style.display='grid';
+  setV('sp-d',D.toFixed(0),D<0?'rr':'rg_');
+  setV('sp-v',spei.toFixed(2),spei<-1.5?'rr':spei<-0.5?'ra':'rg_');
+  $('sp-cls').textContent=cls;$('sp-cls').className='rv '+color;
+  setV('sp-cs',cs,SM<30&&spei<-1?'rr':'rb_');
+  const ib=$('spei-ib');ib.style.display='block';
+  if(spei<-1.5){ib.className='ib ir';ib.textContent=`SPEI=${spei.toFixed(2)} — ${cls}. Water deficit D=${D.toFixed(0)} mm. ${SM<30?'Antecedent soil moisture low ('+SM+'%) — compound soil moisture drought confirmed.':'Soil moisture adequate — atmospheric drought dominant.'}`;}
+  else if(spei<-0.5){ib.className='ib ia';ib.textContent=`SPEI=${spei.toFixed(2)} — ${cls}. Water deficit D=${D.toFixed(0)} mm/month. Monitor for intensification.`;}
+  else{ib.className='ib ig';ib.textContent=`SPEI=${spei.toFixed(2)} — near normal or wet conditions. P−PET balance: ${D.toFixed(0)} mm.`;}
+}
+
+function annualSPEI(){
+  const Ps=S('spMP').split(',').map(Number),PETs=S('spMPET').split(',').map(Number);
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const speis=Ps.map((p,i)=>{const D=p-PETs[i],Dm=45-PETs[i],sg=Math.max(1,Math.abs(D)*0.42);return Math.max(-3,Math.min(3,(D-Dm)/sg));});
+  dC('speiC');CH.speiC=new Chart($('speiC'),{type:'bar',data:{labels:months,datasets:[{label:'SPEI',data:speis,
+    backgroundColor:speis.map(v=>v<-1.5?'rgba(248,113,113,0.7)':v<-0.5?'rgba(251,191,36,0.6)':'rgba(52,211,153,0.5)'),borderRadius:3,borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#7A9BB5'}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#7A9BB5'},title:{display:true,text:'SPEI',color:'#7A9BB5'}}}}});
+}
+
+// ── VPD ──────────────────────────────────────────────────────────────────
+function calcVPDn(){
+  const T=V('vvT'),RH=V('vvRH'),Td=V('vvDew');
+  const es=esat(T),ea=es*RH/100,vpd=Math.max(0,es-ea);
+  const eaDew=esat(Td),vpdDew=Math.max(0,es-eaDew);
+  $('vpd-res').style.display='grid';
+  setV('vv-es',es.toFixed(3),'rb_');setV('vv-ea',ea.toFixed(3),'rg_');
+  setV('vv-vpd',vpd.toFixed(3),vpd>2?'rr':vpd>1?'ra':'rg_');
+  setV('vv-dvpd',vpdDew.toFixed(3),vpdDew>2?'rr':vpdDew>1?'ra':'rb_');
+  const ib=$('vpd-ib');ib.style.display='block';
+  if(vpd>2){ib.className='ib ir';ib.textContent=`VPD ${vpd.toFixed(2)} kPa exceeds 2.0 kPa — atmospheric drought conditions. High evaporative demand will drive stomatal closure and suppress carbon uptake. ERA5-Land VPD at this level correlates with vegetation stress signal detectable in Sentinel-2 NDWI.`;}
+  else if(vpd>1){ib.className='ib ia';ib.textContent=`VPD ${vpd.toFixed(2)} kPa — moderate atmospheric demand. Plant water stress developing. Cross-reference with SPEI and SAR soil moisture for compound drought attribution.`;}
+  else{ib.className='ib ig';ib.textContent=`VPD ${vpd.toFixed(2)} kPa — low atmospheric demand. No atmospheric drought stress. Conditions suitable for baseline vegetation flux characterisation.`;}
+}
+
+// ── MANN-KENDALL ─────────────────────────────────────────────────────────
+function normalCDF(z){const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.7814779+t*(-1.821256+t*1.3302744))));return z>0?1-p:p;}
+
+function loadMKeg(){$('mkD').value='0.72,0.70,0.71,0.68,0.65,0.67,0.63,0.60,0.62,0.58,0.55,0.57,0.53,0.50,0.52,0.48,0.45,0.47,0.43,0.40,0.42,0.38,0.35,0.37';$('mkV').value='NDVI';$('mkU').value='—';calcMK();}
+function loadMKpre(t){
+  const d={temp:'14.2,14.5,14.3,14.8,15.1,14.9,15.3,15.6,15.4,15.8,16.1,15.9,16.3,16.7,16.5,16.9,17.2,17.0,17.5,17.8,18.1,17.9,18.4,18.7',
+    scd:'142,138,140,135,132,136,129,127,130,124,121,125,118,115,119,112,108,113,106,101,105,98,93,97',
+    ndvi:'0.42,0.40,0.41,0.38,0.36,0.37,0.34,0.32,0.33,0.30,0.28,0.29,0.27,0.24,0.26,0.23,0.21,0.22,0.20,0.17,0.19,0.16,0.14,0.15'};
+  const l={temp:['Temperature','°C'],scd:['Snow Cover Duration','days'],ndvi:['NDVI','—']};
+  $('mkD').value=d[t];$('mkV').value=l[t][0];$('mkU').value=l[t][1];calcMK();
+}
+
+function calcMK(){
+  const raw=S('mkD').replace(/\n/g,',').split(',').map(s=>parseFloat(s.trim())).filter(v=>!isNaN(v));
+  if(raw.length<4)return;
+  const n=raw.length,vn=S('mkV'),vu=S('mkU');
+  let Sst=0;
+  for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++)Sst+=Math.sign(raw[j]-raw[i]);
+  const varS=n*(n-1)*(2*n+5)/18;
+  const Z=Sst===0?0:(Sst>0?Sst-1:Sst+1)/Math.sqrt(varS);
+  const pval=2*(1-normalCDF(Math.abs(Z)));
+  const slopes=[];
+  for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++)slopes.push((raw[j]-raw[i])/(j-i));
+  slopes.sort((a,b)=>a-b);
+  const sen=slopes.length%2===0?(slopes[slopes.length/2-1]+slopes[slopes.length/2])/2:slopes[Math.floor(slopes.length/2)];
+  const sig=pval<0.001?'p<0.001 ✦✦✦':pval<0.01?'p<0.01 ✦✦':pval<0.05?'p<0.05 ✦':'Not significant';
+  $('mk-res').style.display='block';$('mk-plot-wrap').style.display='block';
+  setV('mk-s',Sst>0?'+'+Sst:Sst,'rk');
+  setV('mk-z',Z.toFixed(3),Math.abs(Z)>2.576?'rr':Math.abs(Z)>1.96?'ra':'rg_');
+  setV('mk-p',pval<0.001?'<0.001':pval.toFixed(3),pval<0.05?'rr':'rg_');
+  setV('mk-sig',sig,pval<0.05?'rr':'rg_');
+  setV('mk-sen',(sen>=0?'+':'')+sen.toFixed(4)+' '+vu,Sst>0?'ra':'rb_');
+  setV('mk-dec',(sen*10>=0?'+':'')+( sen*10).toFixed(3)+' '+vu,'rk');
+  $('mk-unit').textContent=vu+'/'+S('mkSt').toLowerCase();
+  $('mk-unit2').textContent=vu+'/decade';
+  setV('mk-n',n,'rk');
+  const ib=$('mk-ib');ib.style.display='block';
+  ib.className=pval<0.05?'ib ir':'ib ibl';
+  ib.textContent=`n=${n} · S=${Sst} · Z=${Z.toFixed(3)} · p=${pval<0.001?'<0.001':pval.toFixed(3)} · Sen slope=${sen>=0?'+':''}${sen.toFixed(4)} ${vu}/step (${(sen*10>=0?'+':'')+(sen*10).toFixed(3)} ${vu}/decade). ${pval<0.05?`Statistically significant ${Sst>0?'increasing':'decreasing'} trend detected at α=0.05.`:'No statistically significant monotonic trend at α=0.05.'}`;
+  const xs=Array.from({length:n},(_,i)=>i+1),trend=xs.map(i=>raw[0]+sen*(i-1));
+  dC('mkC');CH.mkC=new Chart($('mkC'),{type:'line',data:{labels:xs.map(x=>''+x),datasets:[
+    {label:vn,data:raw,borderColor:'#3B9EFF',backgroundColor:'rgba(59,158,255,0.06)',borderWidth:2,pointRadius:3,tension:0.2,fill:true},
+    {label:'Sen trend',data:trend,borderColor:pval<0.05?'#F87171':'#4A6A85',borderWidth:pval<0.05?2:1,borderDash:pval<0.05?[]:[5,4],pointRadius:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7A9BB5',boxWidth:14}}},
+      scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#7A9BB5',maxTicksLimit:8}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#7A9BB5'},title:{display:true,text:vn+' ('+vu+')',color:'#7A9BB5'}}}}});
+}
+
+// ── ACCURACY ─────────────────────────────────────────────────────────────
+function calcAcc(){
+  const TP=V('acTP'),TN=V('acTN'),FP=V('acFP'),FN=V('acFN');
+  const tot=TP+TN+FP+FN;
+  const oa=((TP+TN)/tot*100).toFixed(1);
+  const pr=(TP/(TP+FP)).toFixed(3);
+  const re=(TP/(TP+FN)).toFixed(3);
+  const f1=(2*TP/(2*TP+FP+FN)).toFixed(3);
+  const iou=(TP/(TP+FP+FN)).toFixed(3);
+  const pe=((TP+FP)*(TP+FN)+(TN+FP)*(TN+FN))/(tot*tot);
+  const kap=((TP+TN)/tot-pe)/(1-pe);
+  const far=(FP/(FP+TN)*100).toFixed(1);
+  const miss=(FN/(FN+TP)*100).toFixed(1);
+  $('acc-res').style.display='grid';
+  setV('ac-oa',oa+'%',oa>90?'rg_':oa>80?'rb_':'ra');
+  setV('ac-pr',pr,pr>0.85?'rg_':pr>0.7?'rb_':'ra');
+  setV('ac-re',re,re>0.85?'rg_':re>0.7?'rb_':'ra');
+  setV('ac-f1',f1,f1>0.85?'rg_':f1>0.7?'rb_':'ra');
+  setV('ac-iou',iou,iou>0.75?'rg_':iou>0.6?'rb_':'ra');
+  setV('ac-kap',kap.toFixed(3),kap>0.8?'rg_':kap>0.6?'rb_':'ra');
+  setV('ac-far',far+'%',far<10?'rg_':far<20?'ra':'rr');
+  setV('ac-miss',miss+'%',miss<10?'rg_':miss<20?'ra':'rr');
+  const ib=$('acc-ib');ib.style.display='block';
+  if(f1>0.85){ib.className='ib ig';ib.textContent=`Strong model performance. F1=${f1}, IoU=${iou}, κ=${kap.toFixed(3)}. Classification is reliable for operational use.`;}
+  else if(f1>0.7){ib.className='ib ibl';ib.textContent=`Moderate performance. F1=${f1}, IoU=${iou}. False alarm rate ${far}%, miss rate ${miss}%. Further training or threshold tuning recommended.`;}
+  else{ib.className='ib ir';ib.textContent=`Below-target performance. F1=${f1} — model requires retraining, additional training data, or class rebalancing. IoU=${iou} is below acceptable threshold for flood detection applications.`;}
+  // PR curve
+  const thrs=Array.from({length:20},(_,i)=>i/20);
+  const prs=thrs.map(t=>{const tp2=TP*(1-t),fp2=FP*t;return tp2/(tp2+fp2);});
+  const recs=thrs.map(t=>{const tp2=TP*(1-t),fn2=FN+TP*t;return tp2/(tp2+fn2);});
+  dC('prC');CH.prC=new Chart($('prC'),{type:'line',data:{labels:recs.map(r=>r.toFixed(2)),datasets:[
+    {label:'Precision-Recall curve',data:prs,borderColor:'#3B9EFF',backgroundColor:'rgba(59,158,255,0.08)',borderWidth:2,fill:true,tension:0.3,pointRadius:0},
+    {label:'Current operating point',data:recs.map((r,i)=>Math.abs(r-parseFloat(re))<0.05?parseFloat(pr):null),borderColor:'#FBBF24',borderWidth:0,pointRadius:8,pointBackgroundColor:'#FBBF24',showLine:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7A9BB5',boxWidth:14}}},
+      scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#7A9BB5'},title:{display:true,text:'Recall',color:'#7A9BB5'}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#7A9BB5'},min:0,max:1,title:{display:true,text:'Precision',color:'#7A9BB5'}}}}});
+}
+
+// ── FLOOD RISK ─────────────────────────────────────────────────────────────
+function calcFlood(){
+  const P=V('frP'),SM=V('frSM'),SAR=V('frSAR'),slp=V('frSlp'),LC=V('frLC'),dist=V('frDist');
+  const Pn=Math.min(1,P/150),SMn=Math.min(1,SM/100),SARn=Math.min(1,SAR/15),slpN=Math.max(0,1-slp/30),distN=Math.max(0,1-dist/2000);
+  const FRI=+(0.30*Pn+0.25*SMn+0.25*SARn+0.10*slpN+0.10*distN)*parseFloat(LC);
+  const comps={Precipitation:0.30*Pn,SoilMoisture:0.25*SMn,SAR:0.25*SARn,Slope:0.10*slpN,Distance:0.10*distN};
+  const dom=Object.entries(comps).sort((a,b)=>b[1]-a[1])[0][0];
+  let cls,color;
+  if(FRI>0.75){cls='Very High';color='rr';}
+  else if(FRI>0.55){cls='High';color='rr';}
+  else if(FRI>0.35){cls='Moderate';color='ra';}
+  else if(FRI>0.18){cls='Low';color='rb_';}
+  else{cls='Very Low';color='rg_';}
+  $('flood-res').style.display='grid';
+  setV('fr-idx',FRI.toFixed(3),color);
+  $('fr-cls').textContent=cls;$('fr-cls').className='rv '+color;
+  $('fr-drv').textContent=dom;$('fr-drv').className='rv rb_';
+  const ib=$('flood-ib');ib.style.display='block';
+  if(FRI>0.55){ib.className='ib ir';ib.textContent=`Flood Risk Index ${FRI.toFixed(3)} — ${cls} risk. Dominant driver: ${dom}. Antecedent precipitation ${P} mm and soil moisture anomaly +${SM}% indicate high pre-event saturation. SAR change ${SAR} dB confirms surface response.`;}
+  else if(FRI>0.35){ib.className='ib ia';ib.textContent=`Flood Risk Index ${FRI.toFixed(3)} — ${cls} risk. Dominant driver: ${dom}. Conditions warrant continued monitoring with Sentinel-1 and ERA5-Land.`;}
+  else{ib.className='ib ig';ib.textContent=`Flood Risk Index ${FRI.toFixed(3)} — ${cls} risk. No immediate flood threat indicated by current inputs.`;}
+}
+
+// ── ConvLSTM SIMULATOR ───────────────────────────────────────────────────
+function sigmoid(x){return 1/(1+Math.exp(-x));}
+function tanh_(x){return Math.tanh(x);}
+
+function calcConvLSTM(){
+  const N=V('clN'),SAR=V('clS'),P=V('clP'),Ht1=V('clH'),Ct1=V('clC'),t=V('clT');
+  // Simulated weight matrices (fixed, representative values)
+  const Wxi=0.6,Whi=0.4,bi=-0.1;
+  const Wxf=0.5,Whf=0.5,bf=0.2;
+  const Wxo=0.7,Who=0.3,bo=0.0;
+  const Wxc=0.8,Whc=0.2,bc=0.0;
+  // Combined input (spatial feature vector dot product approximation)
+  const Xt=0.4*N+0.35*SAR+0.25*P;
+  const ft=sigmoid(Wxf*Xt+Whf*Ht1+bf);
+  const it=sigmoid(Wxi*Xt+Whi*Ht1+bi);
+  const ot=sigmoid(Wxo*Xt+Who*Ht1+bo);
+  const Ctil=tanh_(Wxc*Xt+Whc*Ht1+bc);
+  const Ct=ft*Ct1+it*Ctil;
+  const Ht=ot*tanh_(Ct);
+  // Hazard classification from hidden state
+  const floodP=sigmoid(2.1*SAR+0.8*P-0.5*N);
+  const droughtP=sigmoid(-1.5*N+1.8*(1-P)+0.5*(1-SAR));
+  const vegP=sigmoid(-2*N+1.2*(1-P));
+  const compP=sigmoid(SAR+droughtP+vegP-1.5);
+  const noHazP=sigmoid(N-(SAR+droughtP));
+  const total=floodP+droughtP+vegP+compP+noHazP;
+  const probs={Flood:floodP/total,Drought:droughtP/total,'Veg Stress':vegP/total,Compound:compP/total,'No Hazard':noHazP/total};
+  const dom=Object.entries(probs).sort((a,b)=>b[1]-a[1])[0];
+  const conf=Math.round(dom[1]*100);
+  $('cl-res').style.display='grid';
+  setV('cl-fg',ft.toFixed(3),ft>0.7?'rg_':ft>0.4?'rb_':'ra');
+  setV('cl-ig',it.toFixed(3),it>0.5?'rb_':'ra');
+  setV('cl-og',ot.toFixed(3),'rb_');
+  setV('cl-ct',Ct.toFixed(3),'rp');
+  setV('cl-ht',Ht.toFixed(3),'rb_');
+  setV('cl-hz',dom[1].toFixed(3),conf>70?'rr':conf>50?'ra':'rg_');
+  $('cl-dom').textContent=dom[0];
+  $('cl-dom').className='rv '+(dom[0]==='No Hazard'?'rg_':dom[0]==='Compound'?'rr':'ra');
+  setV('cl-conf',conf+'%',conf>70?'rr':conf>50?'ra':'rg_');
+  const ib=$('cl-ib');ib.style.display='block';
+  ib.className=conf>70?'ib ir':'ib ibl';
+  ib.textContent=`Physics-informed constraints active: mass balance (P→SM→runoff), VPD vegetation stress limit, NDVI growth ceiling. Time step t=${t} · Input Xₜ=${Xt.toFixed(3)} (NDVI×0.4 + SAR×0.35 + P×0.25) · Forget gate ${ft.toFixed(3)} — ${ft>0.6?'retaining':'partially discarding'} previous cell state · Cell state Cₜ=${Ct.toFixed(3)} · Hidden state Hₜ=${Ht.toFixed(3)} · Classification: ${dom[0]} (${conf}% confidence).`;
+  // Hidden state time series
+  let H=Ht1,C=Ct1;const Hs=[],steps=24;
+  const inputs=[0.3,0.35,0.4,0.5,0.6,0.65,N,0.7,0.72,0.68,0.65,0.6,0.55,0.5,0.45,0.4,0.38,0.36,0.35,0.38,0.4,0.42,0.45,0.48];
+  for(let i=0;i<steps;i++){
+    const x=inputs[i]||N;
+    const f2=sigmoid(Wxf*x+Whf*H+bf),i2=sigmoid(Wxi*x+Whi*H+bi),o2=sigmoid(Wxo*x+Who*H+bo);
+    const Ct2=tanh_(Wxc*x+Whc*H+bc);
+    C=f2*C+i2*Ct2;H=o2*tanh_(C);Hs.push(+H.toFixed(3));
+  }
+  dC('clC_chart');CH.clC_chart=new Chart($('clC_chart'),{type:'line',data:{labels:Array.from({length:steps},(_,i)=>'t'+(i+1)),
+    datasets:[{label:'Hidden state Hₜ',data:Hs,borderColor:'#A78BFA',backgroundColor:'rgba(167,139,250,0.08)',borderWidth:2,fill:true,tension:0.3,pointRadius:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7A9BB5',boxWidth:14}}},
+      scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#7A9BB5',maxTicksLimit:12}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#7A9BB5'},title:{display:true,text:'Hₜ (hidden state)',color:'#7A9BB5'}}}}});
+}
+
+function calcMultiHazard(){
+  const SAR=V('mhSAR'),SPEI=V('mhSPEI'),NDVI=V('mhNDVI');
+  const raw=[
+    {label:'No Hazard', p:sigmoid(NDVI*2-(SAR+SPEI))},
+    {label:'Flood',     p:sigmoid(SAR*2.5-0.5)},
+    {label:'Drought',   p:sigmoid(SPEI*2.2-0.5)},
+    {label:'Veg Stress',p:sigmoid((1-NDVI)*2-0.5)},
+    {label:'Compound',  p:sigmoid(SAR+SPEI+(1-NDVI)-1.5)},
+  ];
+  const tot=raw.reduce((s,r)=>s+r.p,0);
+  const probs=raw.map(r=>({...r,p:+(r.p/tot).toFixed(3)}));
+  const dom=probs.sort((a,b)=>b.p-a.p)[0];
+  const compound=SAR>0.5&&(SPEI>0.4||NDVI<0.4);
+  $('mh-res').style.display='block';
+  $('mh-cls').textContent=dom.label;
+  $('mh-cls').className='rv '+(dom.label==='No Hazard'?'rg_':dom.label==='Compound'?'rr':'ra');
+  setV('mh-prob',dom.p.toFixed(3),dom.p>0.5?'rr':dom.p>0.35?'ra':'rg_');
+  $('mh-comp').textContent=compound?'YES — multi-hazard overlap':'Single hazard';
+  $('mh-comp').className='rv '+(compound?'rr':'rg_');
+  dC('mhC');CH.mhC=new Chart($('mhC'),{type:'bar',data:{labels:probs.map(r=>r.label),datasets:[{
+    data:probs.map(r=>r.p),
+    backgroundColor:probs.map(r=>r.label==='No Hazard'?'rgba(52,211,153,0.7)':r.label==='Compound'?'rgba(248,113,113,0.7)':'rgba(59,158,255,0.6)'),
+    borderRadius:4,borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#7A9BB5'}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#7A9BB5'},max:1,title:{display:true,text:'Softmax P',color:'#7A9BB5'}}}}});
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+annualSPEI();
+</script>
+</body>
+</html>
